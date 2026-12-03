@@ -28,10 +28,10 @@ describe('sticker with sound', () => {
 		expect(sticker?.audioMessage?.mimetype).toBe('audio/ogg; codecs=opus')
 	})
 
-	it('unwraps to a sticker like any other wrapped message', () => {
+	it('is not unwrapped by normalizeMessageContent, so it is still sent as before', () => {
 		const content = normalizeMessageContent(proto.Message.decode(wire()))
-		expect(getContentType(content)).toBe('stickerMessage')
-		expect(content?.stickerMessage?.audioMessage?.seconds).toBe(4)
+		expect(content?.audioStickerMessage?.message?.stickerMessage?.audioMessage?.seconds).toBe(4)
+		expect(getContentType(content)).not.toBe('stickerMessage')
 	})
 
 	it('survives toObject and fromObject', () => {
