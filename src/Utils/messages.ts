@@ -961,9 +961,10 @@ export const normalizeMessageContent = (content: WAMessageContent | null | undef
 			message?.editedMessage ||
 			message?.associatedChildMessage ||
 			message?.groupStatusMessage ||
-			message?.groupStatusMessageV2 ||
-			// a sticker with sound: the sticker (with its audioMessage) travels wrapped
-			message?.audioStickerMessage
+			message?.groupStatusMessageV2
+			// audioStickerMessage is NOT unwrapped here: relayMessage takes the stanza type from
+			// this, and an unwrapped sticker with sound went out as type "media", which WhatsApp
+			// accepted but never showed. Readers unwrap it themselves (audioStickerMessage.message).
 		)
 	}
 }
