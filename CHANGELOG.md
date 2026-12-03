@@ -1,9 +1,9 @@
-# 7.0.0-rc12 (2026-05-20)
+## 7.0.1 (2026-12-03)
 
 
 ### Bug Fixes
 
-* **process-message:** only drop self-only protocolMessages from non-self senders ([3beb08e](github.com/WhiskeySockets/Baileys/commits/3beb08eecfcb4e65722e674034bd84fb11a9de35))
+* **messages:** handle and ack the <status> stanza ([#2958](/github.com/WhiskeySockets/Baileys/issues/2958)) ([fd5d862](github.com/WhiskeySockets/Baileys/commits/fd5d86267059f8fe57ae1dc22f32db637f77f952))
 
 
 
