@@ -141,7 +141,12 @@ export const makeSocket = (config: SocketConfig) => {
 	 * overlaps with the socket coming up & costs the handshake no extra time
 	 */
 	const waWebVersionPromise = config.syncWaWebVersion
-		? resolveWaWebVersion({ logger, options: config.options, timeoutMs: connectTimeoutMs }).then(liveVersion => {
+		? resolveWaWebVersion({
+				logger,
+				options: config.options,
+				timeoutMs: connectTimeoutMs,
+				minimum: config.version
+			}).then(liveVersion => {
 				// say it out loud as soon as we know: bots run with a silent logger &
 				// an old version is the usual reason WhatsApp refuses to link
 				printWaVersionNotice({

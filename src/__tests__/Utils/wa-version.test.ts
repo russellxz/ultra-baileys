@@ -1,4 +1,9 @@
-import { clearWaWebVersionCache, getCachedWaWebVersion, resolveWaWebVersion } from '../../Utils/wa-version'
+import {
+	clearWaWebVersionCache,
+	getCachedWaWebVersion,
+	isOlderWaVersion,
+	resolveWaWebVersion
+} from '../../Utils/wa-version'
 
 const swJsWithRevision = (revision: number) => `self.__WA_CONFIG = {"client_revision": ${revision}, "foo": "bar"}`
 
@@ -132,5 +137,33 @@ describe('resolveWaWebVersion', () => {
 		)
 
 		await expect(resolveWaWebVersion({ timeoutMs: 10 })).resolves.toBeUndefined()
+	})
+
+	// 2026-12-03: when sw.js could not be read, check-update answered 2.2413.51 (from 2024) and
+	// a bot connected with it; WA refused the session. An older version than the bundled one is
+	// never taken.
+	it('never takes a version older than the minimum, and keeps the configured one', async () => {
+		mockFetch(url => {
+			if (url.includes('sw.js')) {
+				return new Response('nope', { status: 403, statusText: 'Forbidden' })
+			}
+
+			return new Response(JSON.stringify({ isBelowHard: true, currentVersion: '2.2413.51' }))
+		})
+
+		await expect(resolveWaWebVersion({ minimum: [2, 3000, 1056491763] })).resolves.toBeUndefined()
+		expect(getCachedWaWebVersion()).toBeUndefined()
+	})
+
+	it('takes a newer version than the minimum', async () => {
+		mockFetch(() => new Response(swJsWithRevision(1057137051)))
+
+		await expect(resolveWaWebVersion({ minimum: [2, 3000, 1056491763] })).resolves.toEqual([2, 3000, 1057137051])
+	})
+
+	it('compares versions part by part', () => {
+		expect(isOlderWaVersion([2, 2413, 51], [2, 3000, 1056491763])).toBe(true)
+		expect(isOlderWaVersion([2, 3000, 1057137051], [2, 3000, 1056491763])).toBe(false)
+		expect(isOlderWaVersion([2, 3000, 1056491763], [2, 3000, 1056491763])).toBe(false)
 	})
 })
