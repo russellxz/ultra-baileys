@@ -33,6 +33,23 @@ export type ResolveWaWebVersionOptions = {
 	cacheMs?: number
 	/** ignore the in-memory cache & hit WA's servers again */
 	force?: boolean
+	/**
+	 * never accept a version older than this one (the bundled or pinned version). When sw.js
+	 * cannot be read, check-update answers for an unknown client with a years-old version
+	 * (2.2413.51 on 2026-12-03), and connecting with it gets the session refused
+	 */
+	minimum?: WAVersion
+}
+
+/** true when [a] is an older WA Web version than [b] */
+export const isOlderWaVersion = (a: WAVersion, b: WAVersion) => {
+	for (let i = 0; i < 3; i++) {
+		if (a[i]! !== b[i]!) {
+			return a[i]! < b[i]!
+		}
+	}
+
+	return false
 }
 
 const parseWaVersion = (raw: string | null | undefined): WAVersion | undefined => {
@@ -107,15 +124,24 @@ export const resolveWaWebVersion = async ({
 	options,
 	timeoutMs = 10_000,
 	cacheMs = WA_WEB_VERSION_CACHE_MS,
-	force = false
+	force = false,
+	minimum
 }: ResolveWaWebVersionOptions = {}): Promise<WAVersion | undefined> => {
-	if (!force && cached && cached.expiresAt > Date.now()) {
+	if (!force && cached && cached.expiresAt > Date.now() && !(minimum && isOlderWaVersion(cached.version, minimum))) {
 		return cached.version
 	}
 
 	if (!pending) {
 		pending = fetchLiveWaWebVersion({ logger, options, timeoutMs })
 			.then(version => {
+				if (version && minimum && isOlderWaVersion(version, minimum)) {
+					logger?.warn(
+						{ version, minimum },
+						'WA answered an older web version than the bundled one, keeping the bundled one'
+					)
+					return undefined
+				}
+
 				if (version) {
 					cached = { version, expiresAt: Date.now() + cacheMs }
 				}
