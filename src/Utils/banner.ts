@@ -27,7 +27,7 @@ const gradientLine = (text: string, offset = 0) => {
 }
 
 /** version of this fork, shown in the banner */
-export const ULTRA_BAILEYS_VERSION = '7.0.0-rc13'
+export const ULTRA_BAILEYS_VERSION = '7.0.2'
 
 let printed = false
 
